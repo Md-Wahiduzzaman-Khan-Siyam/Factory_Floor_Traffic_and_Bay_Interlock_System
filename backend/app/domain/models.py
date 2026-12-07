@@ -50,6 +50,12 @@ class CommandType(str, Enum):
     RETURN_TO_AUTOMATIC = "RETURN_TO_AUTOMATIC"
 
 
+class ControllerAckStatus(str, Enum):
+    ACK = "ACK"
+    NACK = "NACK"
+    OFFLINE = "OFFLINE"
+
+
 @dataclass
 class Junction:
     junction_id: str
@@ -73,6 +79,7 @@ class Junction:
     queue_wait_started_at: dict[Direction, datetime | None] = field(
         default_factory=lambda: {direction: None for direction in Direction}
     )
+    last_sequence_no_by_vehicle: dict[str, int] = field(default_factory=dict)
     mode: Mode = Mode.AUTOMATIC
     phase: Phase = Phase.ALL_RED
     phase_started_at: datetime | None = None
@@ -101,6 +108,13 @@ class Command:
     command_type: CommandType
     requested_at: datetime
     direction: Direction | None = None
+
+
+@dataclass(frozen=True)
+class ControllerAck:
+    junction_id: str
+    status: ControllerAckStatus
+    acknowledged_signals: dict[Direction, SignalState] | None = None
 
 
 @dataclass(frozen=True)
