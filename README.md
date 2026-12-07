@@ -11,6 +11,8 @@ The starvation bonus is 100 points once the oldest queued vehicle has waited at 
 
 The engine advances only one signal phase per tick and preserves the 5-second yellow and 2-second all-red clearance intervals.
 ## 3. Crash Recovery Protocol
+
+SQLite stores each junction snapshot, processed event IDs, and append-only audit entries. At startup, a persisted YELLOW phase or ALL_RED phase with a pending green target is treated as an interrupted transition: desired signals are reset to ALL_RED, the phase is set to ALL_RED, pending targets and operator overrides are cleared, and the mode becomes FAIL_SAFE. A recovery audit entry is committed with the snapshot. The last known actual signals are preserved because the application cannot assume a physical controller accepted an all-red command while it was offline. Fail-safe junctions reject operator commands and require explicit recovery before resuming.
 ## 4. Assumptions / Questions / Requirement Issues
 
 - An emergency request preempts manual mode immediately and follows yellow → all-red → green. Manual mode is not restored when the emergency clears; control returns to automatic.
