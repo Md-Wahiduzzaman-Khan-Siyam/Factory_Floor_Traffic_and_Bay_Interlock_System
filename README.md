@@ -11,146 +11,27 @@ project-root/
 │
 ├── backend/
 │   ├── app/
-│   │   ├── api/
-│   │   │   ├── routes/
-│   │   │   │   ├── junctions.py
-│   │   │   │   ├── traffic.py
-│   │   │   │   ├── controllers.py
-│   │   │   │   └── audit.py
-│   │   │   │
-│   │   │   ├── schemas/
-│   │   │   │   ├── junction.py
-│   │   │   │   ├── traffic.py
-│   │   │   │   ├── controller.py
-│   │   │   │   └── audit.py
-│   │   │   │
-│   │   │   ├── dependencies.py
-│   │   │   └── router.py
-│   │   │
-│   │   ├── application/
-│   │   │   ├── use_cases/
-│   │   │   │   ├── manage_junction.py
-│   │   │   │   ├── control_traffic.py
-│   │   │   │   ├── switch_signal.py
-│   │   │   │   └── retrieve_audit.py
-│   │   │   │
-│   │   │   ├── services/
-│   │   │   │   ├── junction_manager.py
-│   │   │   │   └── controller_orchestrator.py
-│   │   │   │
-│   │   │   └── interfaces/
-│   │   │       ├── repositories.py
-│   │   │       └── controllers.py
-│   │   │
-│   │   ├── domain/
-│   │   │   ├── models/
-│   │   │   │   ├── junction.py
-│   │   │   │   ├── lane.py
-│   │   │   │   └── traffic_signal.py
-│   │   │   │
-│   │   │   ├── engine/
-│   │   │   │   ├── traffic_engine.py
-│   │   │   │   └── phase_calculator.py
-│   │   │   │
-│   │   │   ├── scheduler/
-│   │   │   │   └── signal_scheduler.py
-│   │   │   │
-│   │   │   ├── state_machine/
-│   │   │   │   └── signal_state_machine.py
-│   │   │   │
-│   │   │   └── exceptions.py
-│   │   │
-│   │   ├── infrastructure/
-│   │   │   ├── persistence/
-│   │   │   │   ├── database.py
-│   │   │   │   ├── models/
-│   │   │   │   └── repositories/
-│   │   │   │
-│   │   │   ├── controllers/
-│   │   │   │   └── simulated_controller.py
-│   │   │   │
-│   │   │   └── config.py
-│   │   │
-│   │   ├── core/
-│   │   │   ├── settings.py
-│   │   │   ├── logging.py
-│   │   │   └── exceptions.py
-│   │   │
-│   │   ├── main.py
-│   │   └── __init__.py
+│   │   ├── api/              # FastAPI routes, dependencies, Pydantic schemas
+│   │   ├── application/      # Use cases, junction manager, orchestration
+│   │   ├── domain/           # Models, engine, scheduler, state machine
+│   │   ├── infrastructure/  # SQLAlchemy persistence, controller adapter
+│   │   └── main.py           # FastAPI application and lifespan
 │   │
-│   ├── tests/
-│   │   ├── unit/
-│   │   │   ├── domain/
-│   │   │   └── application/
-│   │   │
-│   │   ├── integration/
-│   │   │   ├── persistence/
-│   │   │   ├── controllers/
-│   │   │   └── api/
-│   │   │
-│   │   ├── concurrency/
-│   │   └── conftest.py
-│   │
-│   ├── migrations/
-│   ├── requirements.txt
-│   └── pytest.ini
+│   ├── tests/                # Domain, service, persistence, API, concurrency
+│   └── requirements.txt
 │
-├── frontend/
-│   ├── public/
-│   │
-│   ├── src/
-│   │   ├── api/
-│   │   │   ├── client.js
-│   │   │   ├── junctions.js
-│   │   │   ├── traffic.js
-│   │   │   └── audit.js
-│   │   │
-│   │   ├── assets/
-│   │   │
-│   │   ├── components/
-│   │   │   ├── junction/
-│   │   │   │   ├── JunctionSwitcher.jsx
-│   │   │   │   └── IntersectionView.jsx
-│   │   │   │
-│   │   │   ├── controls/
-│   │   │   │   ├── TrafficControls.jsx
-│   │   │   │   └── SignalControls.jsx
-│   │   │   │
-│   │   │   ├── audit/
-│   │   │   │   └── AuditLog.jsx
-│   │   │   │
-│   │   │   └── common/
-│   │   │       ├── ErrorMessage.jsx
-│   │   │       └── Loading.jsx
-│   │   │
-│   │   ├── hooks/
-│   │   │   ├── usePolling.js
-│   │   │   ├── useJunctions.js
-│   │   │   └── useTraffic.js
-│   │   │
-│   │   ├── pages/
-│   │   │   └── Dashboard.jsx
-│   │   │
-│   │   ├── utils/
-│   │   │   └── formatters.js
-│   │   │
-│   │   ├── App.jsx
-│   │   ├── main.jsx
-│   │   └── index.css
-│   │
-│   ├── package.json
-│   └── vite.config.js
-│
-├── docs/
-│   ├── architecture.md
-│   ├── api-reference.md
-│   └── setup.md
-│
-├── .gitignore
-├── .env.example
-├── README.md
-└── docker-compose.yml
+└── frontend/
+    ├── src/
+    │   ├── components/       # Junction switcher, intersection, controls, audit, errors
+    │   ├── api/
+    │   │   └── client.js     # Unused TODO placeholder
+    │   ├── hooks/
+    │   │   └── usePolling.js # Unused TODO placeholder
+    │   ├── App.jsx           # Console state, polling, API requests
+    │   ├── main.jsx          # React root
+    │   └── index.css
+    │
+    └── package.json
 ```
 
 ### Backend
