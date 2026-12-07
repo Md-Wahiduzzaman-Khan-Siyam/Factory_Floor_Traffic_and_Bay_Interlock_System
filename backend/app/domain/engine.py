@@ -138,7 +138,19 @@ class JunctionEngine:
             elif junction.mode is Mode.DEGRADED:
                 junction.mode = Mode.AUTOMATIC
         elif junction.mode is not Mode.FAIL_SAFE:
-            junction.mode = Mode.DEGRADED
+            if ack.status is ControllerAckStatus.NACK:
+                junction.mode = Mode.DEGRADED
+            else:
+                junction.mode = Mode.FAIL_SAFE
+                junction.desired_signals = {
+                    direction: SignalState.ALL_RED for direction in Direction
+                }
+                junction.phase = Phase.ALL_RED
+                junction.phase_started_at = now
+                junction.next_green_directions = ()
+                junction.manual_direction = None
+                junction.manual_expires_at = None
+                junction.emergency_direction = None
 
         return [
             self._audit(
@@ -152,6 +164,14 @@ class JunctionEngine:
                         junction.actual_signals == junction.desired_signals
                     ).lower(),
                     "mode": junction.mode.value,
+                    "desired_signals": ",".join(
+                        f"{direction.value}:{signal.value}"
+                        for direction, signal in junction.desired_signals.items()
+                    ),
+                    "actual_signals": ",".join(
+                        f"{direction.value}:{signal.value}"
+                        for direction, signal in junction.actual_signals.items()
+                    ),
                 },
             )
         ]

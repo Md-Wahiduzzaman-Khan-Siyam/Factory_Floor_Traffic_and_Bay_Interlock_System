@@ -54,6 +54,7 @@ class ControllerAckStatus(str, Enum):
     ACK = "ACK"
     NACK = "NACK"
     OFFLINE = "OFFLINE"
+    TIMEOUT = "TIMEOUT"
 
 
 @dataclass
