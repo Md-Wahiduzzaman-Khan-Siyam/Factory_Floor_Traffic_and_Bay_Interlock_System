@@ -192,6 +192,8 @@ Next steps are to define a guarded FAIL_SAFE recovery workflow, add automated fr
 
 ## 8. AI / Tool Usage
 
+Claude and GitHub Copilot were used as AI assistants during project development.
+
 ## Code Items to Double-Check Against This README
 
 - Application code imports concrete infrastructure repositories, so the intended Clean Architecture dependency direction is not fully enforced.
