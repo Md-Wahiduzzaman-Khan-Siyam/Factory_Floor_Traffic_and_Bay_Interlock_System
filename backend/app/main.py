@@ -7,16 +7,22 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import telemetry, junctions, controller
+from app.application.junction_manager import JunctionManager
+from app.domain.engine import JunctionEngine
 from app.infrastructure.db import SessionLocal, init_db
 from app.infrastructure.repositories import recover_interrupted_transitions
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
+async def lifespan(application: FastAPI) -> AsyncGenerator[None, None]:
     init_db()
     with SessionLocal() as session:
         recover_interrupted_transitions(session, datetime.now(timezone.utc))
+    manager = JunctionManager(JunctionEngine(), SessionLocal)
+    application.state.junction_manager = manager
+    await manager.start_timers()
     yield
+    await manager.stop_timers()
 
 
 app = FastAPI(

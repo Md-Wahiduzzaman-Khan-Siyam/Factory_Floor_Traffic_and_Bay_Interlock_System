@@ -49,6 +49,7 @@ def test_junction_snapshot_round_trips_domain_state(session: Session) -> None:
     junction.queues[Direction.NORTH] = 1
     junction.queued_vehicles[Direction.NORTH]["truck-1"] = VehicleType.TRUCK
     junction.queue_wait_started_at[Direction.NORTH] = started_at
+    junction.last_sequence_no_by_vehicle["truck-1"] = 4
     junction.mode = Mode.MANUAL
     junction.phase = Phase.YELLOW
     junction.phase_started_at = started_at
@@ -68,6 +69,7 @@ def test_junction_snapshot_round_trips_domain_state(session: Session) -> None:
     assert loaded.queues[Direction.NORTH] == 1
     assert loaded.queued_vehicles[Direction.NORTH]["truck-1"] is VehicleType.TRUCK
     assert loaded.queue_wait_started_at[Direction.NORTH] == started_at
+    assert loaded.last_sequence_no_by_vehicle == {"truck-1": 4}
     assert loaded.mode is Mode.MANUAL
     assert loaded.phase is Phase.YELLOW
     assert loaded.next_green_directions == (Direction.EAST, Direction.WEST)

@@ -1,6 +1,21 @@
 # Factory Floor Traffic & Bay Interlock System
 
 ## 1. Architecture & Concurrency Strategy
+
+The backend follows `api -> application -> domain`, with `infrastructure -> domain`. FastAPI and Pydantic are kept in `api/`; SQLAlchemy is kept in `infrastructure/`; the domain contains the traffic models, scheduler, and state machine.
+
+`JunctionManager` owns one `asyncio.Lock` per `junction_id`. A mutation loads the junction snapshot, applies its operation, and commits the snapshot and related audit entries in one transaction while holding that junction's lock. The timer runs `engine.tick` for each junction and sleeps in the application layer, not in the domain.
+
+The API currently provides:
+
+- `POST /api/junctions`, `GET /api/junctions`, and `GET /api/junctions/{junction_id}`
+- `GET /api/junctions/{junction_id}/history` with optional action, direction, and mode filters
+- `POST /api/junctions/{junction_id}/commands`
+- `POST /api/telemetry/events`
+- `POST /api/controller/ack` for controller acknowledgment simulation
+
+Telemetry is deduplicated by `event_id`. For each vehicle, events with a `sequence_no` less than or equal to its last accepted sequence are ignored and audited as out of order.
+
 ## 2. Scheduling & State Machine
 
 The scheduler scores each axis as:
@@ -19,6 +34,9 @@ SQLite stores each junction snapshot, processed event IDs, and append-only audit
 - While manual mode is active, a request for a different direction is rejected. Repeating the same direction renews its override.
 - Manual overrides expire 60 seconds after acceptance and return the junction to automatic scheduling.
 ## 5. Implementation Status & Next Steps
+
+The backend service/API layer is implemented, including transactional per-junction serialization, timer-driven phase advancement, telemetry deduplication and ordering, command handling, audit history, and controller acknowledgment simulation. The backend test suite covers state transitions, persistence and recovery, API behavior, and concurrent event ingestion.
+
 ## 6. AI / Tool Usage
 
 ## Run

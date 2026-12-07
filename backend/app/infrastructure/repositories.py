@@ -101,11 +101,30 @@ class AuditRepository:
         )
         self._session.flush()
 
-    def list_for_junction(self, junction_id: str) -> list[AuditEntry]:
+    def list_for_junction(
+        self,
+        junction_id: str,
+        action: str | None = None,
+        direction: str | None = None,
+        mode: str | None = None,
+    ) -> list[AuditEntry]:
+        statement = select(AuditLogEntry).where(
+            AuditLogEntry.junction_id == junction_id
+        )
+        if action is not None:
+            statement = statement.where(AuditLogEntry.action == action)
+        if direction is not None:
+            statement = statement.where(
+                AuditLogEntry.details["direction"].as_string() == direction
+            )
+        if mode is not None:
+            statement = statement.where(
+                AuditLogEntry.details["mode"].as_string() == mode
+            )
         rows = self._session.scalars(
-            select(AuditLogEntry)
-            .where(AuditLogEntry.junction_id == junction_id)
-            .order_by(AuditLogEntry.occurred_at.desc(), AuditLogEntry.entry_id)
+            statement.order_by(
+                AuditLogEntry.occurred_at.desc(), AuditLogEntry.entry_id
+            )
         )
         return [
             AuditEntry(
@@ -188,6 +207,9 @@ def _junction_to_snapshot(junction: Junction) -> dict[str, object]:
             direction.value: started_at.isoformat() if started_at else None
             for direction, started_at in junction.queue_wait_started_at.items()
         },
+        "last_sequence_no_by_vehicle": dict(
+            junction.last_sequence_no_by_vehicle
+        ),
         "mode": junction.mode.value,
         "phase": junction.phase.value,
         "phase_started_at": junction.phase_started_at,
@@ -243,6 +265,9 @@ def _junction_from_snapshot(snapshot: JunctionSnapshot) -> Junction:
             )
             for direction in Direction
         },
+        last_sequence_no_by_vehicle=dict(
+            snapshot.last_sequence_no_by_vehicle
+        ),
         mode=Mode(snapshot.mode),
         phase=Phase(snapshot.phase),
         phase_started_at=snapshot.phase_started_at,

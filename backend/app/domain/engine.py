@@ -6,6 +6,8 @@ from app.domain.models import (
     AuditEntry,
     Command,
     CommandType,
+    ControllerAck,
+    ControllerAckStatus,
     Direction,
     Event,
     EventType,
@@ -116,6 +118,39 @@ class JunctionEngine:
                 f"command:{command.command_id}",
                 {
                     "command_id": command.command_id,
+                    "mode": junction.mode.value,
+                },
+            )
+        ]
+
+    def handle_ack(
+        self, junction: Junction, ack: ControllerAck, now: datetime
+    ) -> list[AuditEntry]:
+        if ack.junction_id != junction.junction_id:
+            raise ValueError("Acknowledgment junction_id does not match the junction")
+
+        if ack.status is ControllerAckStatus.ACK:
+            junction.actual_signals = dict(
+                ack.acknowledged_signals or junction.desired_signals
+            )
+            if junction.actual_signals != junction.desired_signals:
+                junction.mode = Mode.DEGRADED
+            elif junction.mode is Mode.DEGRADED:
+                junction.mode = Mode.AUTOMATIC
+        elif junction.mode is not Mode.FAIL_SAFE:
+            junction.mode = Mode.DEGRADED
+
+        return [
+            self._audit(
+                junction,
+                f"CONTROLLER_{ack.status.value}",
+                now,
+                f"controller:{junction.junction_id}:{now.isoformat()}",
+                {
+                    "status": ack.status.value,
+                    "signals_match": str(
+                        junction.actual_signals == junction.desired_signals
+                    ).lower(),
                     "mode": junction.mode.value,
                 },
             )

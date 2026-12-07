@@ -22,6 +22,9 @@ class JunctionSnapshot(Base):
     queue_wait_started_at: Mapped[dict[str, str | None]] = mapped_column(
         JSON, nullable=False
     )
+    last_sequence_no_by_vehicle: Mapped[dict[str, int]] = mapped_column(
+        JSON, nullable=False
+    )
     mode: Mapped[str] = mapped_column(String, nullable=False)
     phase: Mapped[str] = mapped_column(String, nullable=False)
     phase_started_at: Mapped[datetime | None] = mapped_column(
