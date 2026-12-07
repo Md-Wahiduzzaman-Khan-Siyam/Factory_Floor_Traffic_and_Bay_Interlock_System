@@ -30,6 +30,7 @@ class Mode(str, Enum):
     MANUAL = "MANUAL"
     EMERGENCY = "EMERGENCY"
     DEGRADED = "DEGRADED"
+    FAIL_SAFE = "FAIL_SAFE"
 
 
 class VehicleType(int, Enum):

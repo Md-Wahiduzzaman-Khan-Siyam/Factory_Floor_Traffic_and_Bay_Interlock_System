@@ -1,15 +1,29 @@
 """App wiring: create app, CORS, routers, startup (init DB, crash recovery, start timers)."""
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+from datetime import datetime, timezone
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.api import telemetry, junctions, controller
 
-app = FastAPI(title="Factory Floor Traffic & Bay Interlock")
+from app.api import telemetry, junctions, controller
+from app.infrastructure.db import SessionLocal, init_db
+from app.infrastructure.repositories import recover_interrupted_transitions
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
+    init_db()
+    with SessionLocal() as session:
+        recover_interrupted_transitions(session, datetime.now(timezone.utc))
+    yield
+
+
+app = FastAPI(
+    title="Factory Floor Traffic & Bay Interlock",
+    lifespan=lifespan,
+)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["*"], allow_headers=["*"])
 app.include_router(telemetry.router)
 app.include_router(junctions.router)
 app.include_router(controller.router)
-
-@app.on_event("startup")
-async def startup():
-    # TODO: init DB, load junctions, recover mid-transition state (-> ALL_RED/FAIL_SAFE), start timers
-    pass

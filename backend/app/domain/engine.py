@@ -45,7 +45,10 @@ class JunctionEngine:
                 junction.queues[event.direction] += 1
                 if was_empty:
                     junction.queue_wait_started_at[event.direction] = now
-            if event.vehicle_type is VehicleType.EMERGENCY:
+            if (
+                event.vehicle_type is VehicleType.EMERGENCY
+                and junction.mode is not Mode.FAIL_SAFE
+            ):
                 self._activate_emergency(junction, event.direction, now)
         else:
             was_queued = queued.pop(event.vehicle_id, None) is not None
@@ -54,7 +57,7 @@ class JunctionEngine:
             )
             if was_queued or not queued:
                 junction.queues[event.direction] = max(
-                0, junction.queues[event.direction] - 1
+                    0, junction.queues[event.direction] - 1
                 )
             if junction.queues[event.direction] == 0:
                 queued.clear()
@@ -92,6 +95,8 @@ class JunctionEngine:
     ) -> list[AuditEntry]:
         if command.junction_id != junction.junction_id:
             raise ValueError("Command junction_id does not match the junction")
+        if junction.mode is Mode.FAIL_SAFE:
+            raise CommandRejected("Fail-safe junction requires explicit recovery")
 
         if command.command_type is CommandType.MANUAL_GREEN_REQUEST:
             self._manual_green_request(junction, command.direction, now)
