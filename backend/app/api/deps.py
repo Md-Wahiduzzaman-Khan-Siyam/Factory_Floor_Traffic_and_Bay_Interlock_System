@@ -7,6 +7,7 @@ from app.application.controller_service import ControllerService
 from app.application.junction_manager import JunctionManager
 from app.application.junction_service import JunctionService
 from app.application.telemetry_service import TelemetryIngestionService
+from app.infrastructure.controller_adapter import SimulatedController
 
 
 def get_junction_manager(request: Request) -> JunctionManager:
@@ -34,7 +35,7 @@ def get_command_service(
 def get_controller_service(
     manager: JunctionManager = Depends(get_junction_manager),
 ) -> ControllerService:
-    return ControllerService(manager)
+    return ControllerService(manager, SimulatedController())
 
 
 def get_junction_service(

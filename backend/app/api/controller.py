@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.api.deps import get_controller_service
 from app.api.schemas import (
+    AckResponseStatus,
     AckSimulationStatus,
     ControllerAckRequest,
     ControllerAckResponse,
@@ -40,6 +41,10 @@ async def acknowledge_controller(
 
     return ControllerAckResponse(
         junction_id=request.junction_id,
-        status=request.status,
+        status=(
+            AckResponseStatus.DELAYED_ACK
+            if delayed and result.status is ControllerAckStatus.ACK
+            else AckResponseStatus(result.status.value)
+        ),
         mode=result.mode,
     )

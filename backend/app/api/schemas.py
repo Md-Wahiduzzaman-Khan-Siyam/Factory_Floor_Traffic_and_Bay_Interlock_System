@@ -29,6 +29,14 @@ class AckSimulationStatus(str, Enum):
     DELAYED_ACK = "DELAYED_ACK"
 
 
+class AckResponseStatus(str, Enum):
+    ACK = "ACK"
+    NACK = "NACK"
+    OFFLINE = "OFFLINE"
+    DELAYED_ACK = "DELAYED_ACK"
+    TIMEOUT = "TIMEOUT"
+
+
 class TelemetryEventRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -103,5 +111,5 @@ class CommandResponse(BaseModel):
 
 class ControllerAckResponse(BaseModel):
     junction_id: str
-    status: AckSimulationStatus
+    status: AckResponseStatus
     mode: Mode

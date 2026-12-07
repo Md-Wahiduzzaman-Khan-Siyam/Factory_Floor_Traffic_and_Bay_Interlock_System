@@ -6,6 +6,8 @@ The backend follows `api -> application -> domain`, with `infrastructure -> doma
 
 `JunctionManager` owns one `asyncio.Lock` per `junction_id`. A mutation loads the junction snapshot, applies its operation, and commits the snapshot and related audit entries in one transaction while holding that junction's lock. The timer runs `engine.tick` for each junction and sleeps in the application layer, not in the domain.
 
+The simulated controller accepts `ACK`, `NACK`, `OFFLINE`, and delayed ACK requests. ACK updates `actual_signals` to the acknowledged desired snapshot. NACK leaves actual signals unchanged and marks the junction `DEGRADED`; OFFLINE or an ACK exceeding the one-second timeout enters `FAIL_SAFE`, requests ALL_RED, and preserves the last known actual signals. A timed-out delayed ACK returns `TIMEOUT`.
+
 The API currently provides:
 
 - `POST /api/junctions`, `GET /api/junctions`, and `GET /api/junctions/{junction_id}`
