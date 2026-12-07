@@ -39,6 +39,8 @@ SQLite stores each junction snapshot, processed event IDs, and append-only audit
 
 The backend service/API layer is implemented, including transactional per-junction serialization, timer-driven phase advancement, telemetry deduplication and ordering, command handling, audit history, and controller acknowledgment simulation. The backend test suite covers state transitions, persistence and recovery, API behavior, and concurrent event ingestion.
 
+The React operator console polls junction snapshots and audit history every second. It supports junction selection/creation, signal and queue monitoring, telemetry arrivals, emergency and manual commands, simulated controller acknowledgments, filtered audit history, and a 16-vehicle concurrency exercise.
+
 ## 6. AI / Tool Usage
 
 ## Run
