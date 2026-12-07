@@ -7,24 +7,150 @@ This project is a traffic and bay interlock assessment implementation with a Fas
 ### Project structure
 
 ```text
-backend/
-  app/
-    api/             FastAPI routes, dependency wiring, and Pydantic schemas
-    application/     Use cases, junction manager, and controller orchestration
-    domain/          Pure-Python models, engine, scheduler, and state machine
-    infrastructure/  SQLAlchemy persistence and simulated controller adapter
-    main.py          FastAPI application and lifespan setup
-  tests/             Domain, service, persistence, API, and concurrency tests
-  requirements.txt
-frontend/
-  src/
-    components/      Junction switcher, intersection view, controls, audit, errors
-    api/client.js    Unused TODO placeholder
-    hooks/usePolling.js  Unused TODO placeholder
-    App.jsx          Console state, polling, and API requests
-    main.jsx         React root
-    index.css
-  package.json
+project-root/
+│
+├── backend/
+│   ├── app/
+│   │   ├── api/
+│   │   │   ├── routes/
+│   │   │   │   ├── junctions.py
+│   │   │   │   ├── traffic.py
+│   │   │   │   ├── controllers.py
+│   │   │   │   └── audit.py
+│   │   │   │
+│   │   │   ├── schemas/
+│   │   │   │   ├── junction.py
+│   │   │   │   ├── traffic.py
+│   │   │   │   ├── controller.py
+│   │   │   │   └── audit.py
+│   │   │   │
+│   │   │   ├── dependencies.py
+│   │   │   └── router.py
+│   │   │
+│   │   ├── application/
+│   │   │   ├── use_cases/
+│   │   │   │   ├── manage_junction.py
+│   │   │   │   ├── control_traffic.py
+│   │   │   │   ├── switch_signal.py
+│   │   │   │   └── retrieve_audit.py
+│   │   │   │
+│   │   │   ├── services/
+│   │   │   │   ├── junction_manager.py
+│   │   │   │   └── controller_orchestrator.py
+│   │   │   │
+│   │   │   └── interfaces/
+│   │   │       ├── repositories.py
+│   │   │       └── controllers.py
+│   │   │
+│   │   ├── domain/
+│   │   │   ├── models/
+│   │   │   │   ├── junction.py
+│   │   │   │   ├── lane.py
+│   │   │   │   └── traffic_signal.py
+│   │   │   │
+│   │   │   ├── engine/
+│   │   │   │   ├── traffic_engine.py
+│   │   │   │   └── phase_calculator.py
+│   │   │   │
+│   │   │   ├── scheduler/
+│   │   │   │   └── signal_scheduler.py
+│   │   │   │
+│   │   │   ├── state_machine/
+│   │   │   │   └── signal_state_machine.py
+│   │   │   │
+│   │   │   └── exceptions.py
+│   │   │
+│   │   ├── infrastructure/
+│   │   │   ├── persistence/
+│   │   │   │   ├── database.py
+│   │   │   │   ├── models/
+│   │   │   │   └── repositories/
+│   │   │   │
+│   │   │   ├── controllers/
+│   │   │   │   └── simulated_controller.py
+│   │   │   │
+│   │   │   └── config.py
+│   │   │
+│   │   ├── core/
+│   │   │   ├── settings.py
+│   │   │   ├── logging.py
+│   │   │   └── exceptions.py
+│   │   │
+│   │   ├── main.py
+│   │   └── __init__.py
+│   │
+│   ├── tests/
+│   │   ├── unit/
+│   │   │   ├── domain/
+│   │   │   └── application/
+│   │   │
+│   │   ├── integration/
+│   │   │   ├── persistence/
+│   │   │   ├── controllers/
+│   │   │   └── api/
+│   │   │
+│   │   ├── concurrency/
+│   │   └── conftest.py
+│   │
+│   ├── migrations/
+│   ├── requirements.txt
+│   └── pytest.ini
+│
+├── frontend/
+│   ├── public/
+│   │
+│   ├── src/
+│   │   ├── api/
+│   │   │   ├── client.js
+│   │   │   ├── junctions.js
+│   │   │   ├── traffic.js
+│   │   │   └── audit.js
+│   │   │
+│   │   ├── assets/
+│   │   │
+│   │   ├── components/
+│   │   │   ├── junction/
+│   │   │   │   ├── JunctionSwitcher.jsx
+│   │   │   │   └── IntersectionView.jsx
+│   │   │   │
+│   │   │   ├── controls/
+│   │   │   │   ├── TrafficControls.jsx
+│   │   │   │   └── SignalControls.jsx
+│   │   │   │
+│   │   │   ├── audit/
+│   │   │   │   └── AuditLog.jsx
+│   │   │   │
+│   │   │   └── common/
+│   │   │       ├── ErrorMessage.jsx
+│   │   │       └── Loading.jsx
+│   │   │
+│   │   ├── hooks/
+│   │   │   ├── usePolling.js
+│   │   │   ├── useJunctions.js
+│   │   │   └── useTraffic.js
+│   │   │
+│   │   ├── pages/
+│   │   │   └── Dashboard.jsx
+│   │   │
+│   │   ├── utils/
+│   │   │   └── formatters.js
+│   │   │
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── index.css
+│   │
+│   ├── package.json
+│   └── vite.config.js
+│
+├── docs/
+│   ├── architecture.md
+│   ├── api-reference.md
+│   └── setup.md
+│
+├── .gitignore
+├── .env.example
+├── README.md
+└── docker-compose.yml
 ```
 
 ### Backend
