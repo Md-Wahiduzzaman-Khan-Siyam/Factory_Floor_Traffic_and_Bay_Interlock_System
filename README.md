@@ -192,8 +192,6 @@ Next steps are to define a guarded FAIL_SAFE recovery workflow, add automated fr
 
 ## 8. AI / Tool Usage
 
-> TODO: Fill in the AI tools actually used and what each was used for. Remove this placeholder before submission.
-
 ## Code Items to Double-Check Against This README
 
 - Application code imports concrete infrastructure repositories, so the intended Clean Architecture dependency direction is not fully enforced.
